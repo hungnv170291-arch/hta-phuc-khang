@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HTA PHÚC KHANG - Người Việt Dùng Hàng Việt</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#0b1a12;color:#fff}
+header{background:linear-gradient(90deg,#0a7a3d,#e8b400);padding:14px 14px 18px;position:sticky;top:0;z-index:5}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:900;letter-spacing:1px}.logo small{display:block;font-size:11px;opacity:.9}
+.adminbtn{background:#0003;border:1px solid #fff6;padding:8px 10px;border-radius:999px;color:#fff;font-weight:700}
+h1{font-size:26px;margin:8px 0 4px;line-height:1.1}h1 span{color:#ffe95e}
+.sub{opacity:.85;font-size:13px}
+.cats{display:flex;gap:8px;overflow:auto;padding:12px 12px 4px;scrollbar-width:none}
+.cats button{flex:none;border:1px solid #ffffff33;background:#16281d;color:#fff;padding:9px 14px;border-radius:999px;font-weight:700}
+.cats button.active{background:#ffc400;color:#000;border-color:#ffc400}
+.list{padding:10px 12px 90px;display:grid;gap:10px}
+.card{background:#14281c;border:1px solid #ffffff1a;border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center}
+.ic{width:48px;height:48px;border-radius:12px;background:#0a7a3d;display:grid;place-items:center;font-size:24px;font-weight:900;flex:none}
+.card b{font-size:16px}.meta{font-size:12px;opacity:.75;margin-top:3px}.tag{font-size:10px;background:#ffc400;color:#000;padding:2px 6px;border-radius:999px;font-weight:800;margin-left:6px}
+.price{color:#ffe95e;font-weight:900}.dl{margin-left:auto;background:#0a9a4d;border:0;color:#fff;padding:10px 12px;border-radius:999px;font-weight:800}
+.overlay{position:fixed;inset:0;background:#000a;display:none;z-index:20;overflow:auto}.box{background:#10241a;margin:14px;border-radius:20px;padding:16px;border:1px solid #ffffff22}
+.close{float:right;background:#fff2;border:0;color:#fff;padding:8px 12px;border-radius:999px}
+.qrbox{background:#fff;border-radius:14px;padding:12px;text-align:center;color:#000}.qrbox img{width:250px;max-width:100%}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;margin-top:12px}.row div{background:#ffffff0d;padding:10px;border-radius:12px}.row b{display:block;font-size:15px;margin-top:3px}
+.amt{display:flex;gap:8px;margin-top:10px}.amt button{flex:1;padding:11px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff10;color:#fff;font-weight:800}.amt button.sel{background:#ffc400;color:#000}
+input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #ffffff33;background:#0b1a12;color:#fff;margin-top:8px}
+.btn{width:100%;padding:14px;border:0;border-radius:999px;font-weight:900;margin-top:10px}.green{background:#0a9a4d;color:#fff}.yellow{background:#ffc400}.gray{background:#ffffff1a;color:#fff}
+.warn{background:#fff3c4;color:#333;padding:12px;border-radius:12px;font-size:13px;margin-top:10px}.ok{background:#d9ffe6;color:#0a5a2a;padding:12px;border-radius:12px;font-weight:700;margin-top:10px;text-align:center}
+.order{background:#ffffff0d;border-radius:14px;padding:12px;margin-top:10px;font-size:13px}.order b{font-size:15px}
+</style></head><body>
+<header><div class="top"><div class="logo">HTA PHÚC KHANG<small>NGƯỜI VIỆT DÙNG HÀNG VIỆT</small></div><button class="adminbtn" onclick="openAdmin()">⚙️ Admin</button></div>
+<h1>Người Việt<br><span>Dùng Hàng Việt</span></h1><div class="sub">KHO GIAO DIỆN VIỆT HÓA HYPEROS • Chọn theme phù hợp cho Xiaomi của bạn</div></header>
+<div style="margin:10px 12px 0;background:#fff3c4;color:#333;padding:10px;border-radius:12px;font-size:12px">⚠️ <b>Bản này đang là khung demo:</b> Theme đã có tên + giá + danh mục, nhưng <b>chưa có file .mtz thật</b>. Admin vào ⚙️ Admin → gắn link Drive .mtz vào từng theme thì khách mới tải được file thật.</div><div class="cats" id="cats"></div><div class="list" id="list"></div>
+
+<div class="overlay" id="pay"><div class="box"><button class="close" onclick="closePay()">✕</button>
+<h2 style="margin:0">Ủng hộ để tải theme</h2><p id="payName" style="font-weight:800"></p>
+<div style="text-align:center;background:#ffffff10;padding:14px;border-radius:14px"><div style="opacity:.7;font-size:12px">MÃ ĐƠN CỦA BẠN</div><div id="orderCode" style="font-size:32px;font-weight:900;color:#7dffab"></div><div id="orderAmt">Số tiền: 20.000đ</div></div>
+<label style="font-size:13px;display:block;margin-top:12px">Tên người ủng hộ</label><input id="donor" placeholder="Nhập tên của bạn, VD: Khang">
+<div class="qrbox" style="margin-top:12px"><img id="qrImg" src=""><div style="font-weight:800">VietQR • VPBank - 0983190037 • <span id="qrAmt">20.000đ</span></div><div style="font-size:12px;opacity:.7">NGUYEN VAN HUNG • Nội dung: <b id="qrCode">HTA</b></div></div>
+<div style="margin-top:10px;font-weight:800">Đổi số tiền (QR cập nhật theo số tiền)</div>
+<div class="amt"><button onclick="setAmt(10000,this)">10K</button><button class="sel" onclick="setAmt(20000,this)">20K</button><button onclick="setAmt(50000,this)">50K</button><button onclick="setAmt(100000,this)">100K</button></div>
+<input id="amtInput" value="20000" oninput="setAmtCustom(this.value)">
+<div class="row"><div>Ngân hàng<b>VPBank</b></div><div>Số TK<b>0983190037</b></div><div>Chủ TK<b>NGUYEN VAN HUNG</b></div><div>Nội dung<b id="copyCode">HTA</b></div></div>
+<button class="btn green" onclick="copyText('0983190037')">📋 Copy STK</button>
+<button class="btn yellow" onclick="copyText(document.getElementById('orderCode').innerText)">📋 Copy mã đơn</button>
+<div id="payStatus"></div>
+<button class="btn green" onclick="checkPay()">Tôi đã chuyển khoản - Kiểm tra tiền về</button>
+<button class="btn gray" onclick="closePay()">Để sau</button>
+<div class="warn">⚠️ Chưa chuyển tiền thì chưa có nút tải. Chuyển đúng mã HTA + đúng số tiền, đợi 1-2 phút rồi bấm kiểm tra lại.</div>
+</div></div>
+
+<div class="overlay" id="admin"><div class="box"><button class="close" onclick="closeAdmin()">✕</button>
+<h2>⚙️ Admin</h2><p style="font-size:13px;opacity:.8">1. Cài đặt SePay - nhập Token để tự động kiểm tra (chỉ lưu trên máy này)</p>
+<input id="token" placeholder="Dán Token SePay vào đây"><button class="btn green" onclick="saveToken()">Lưu Token SePay</button>
+<button class="btn gray" onclick="clearToken()">Xóa Token</button>
+<h3>🔗 GẮN LINK VĨNH VIỄN (nằm trong file)</h3><p style="font-size:12px;background:#fff3c4;color:#333;padding:10px;border-radius:10px">Link vĩnh viễn nằm trong code, không phải trong Admin. Để gắn: mở file index.html trên GitHub, tìm <b>CHUA-CO-LINK</b>, thay bằng link Drive của theme đó, bấm Commit là xong. Gửi link cho mình, mình gắn sẵn cho bạn cũng được.</p><h3 style="display:none">GẮN LINK</h3><p style="font-size:12px;opacity:.7">Dán link Google Drive .mtz / .apk của từng theme vào đây. Dán xong bấm Lưu, khách duyệt xong sẽ tải đúng link đó. Link mẫu: https://drive.google.com/file/d/.../view</p>
+<div id="links"></div>
+<h3>ĐƠN CHỜ DUYỆT</h3><p style="font-size:12px;opacity:.7">Đơn chỉ hiện trên cùng trình duyệt / máy mà khách đã tạo đơn. Nếu khách dùng máy khác, kiểm tra tiền về trong app VPBank / SePay rồi duyệt.</p>
+<div id="pending"></div>
+<button class="btn gray" onclick="closeAdmin()">Đóng</button></div></div>
+
+<script>
+const BANK="VPBANK", STK="0983190037", NAME="NGUYEN VAN HUNG";
+let themes=[
+{id:1,name:"iOS 18 Pro Max",cat:["iOS"],ver:"HyperOS 4 • MTZ",price:20000,file:"CHUA-CO-LINK",tag:"HOT"},
+{id:2,name:"Lock Screen iOS",cat:["iOS","Lock Screen"],ver:"HyperOS 3, 2, 1 • MTZ",price:20000,file:"CHUA-CO-LINK",tag:"DỄ DÙNG"},
+{id:3,name:"Icon iOS Full",cat:["iOS","Icon"],ver:"HyperOS 4 • 3 • MTZ",price:0,file:"CHUA-CO-LINK",tag:"FREE"},
+{id:4,name:"iOS 17 Dynamic Island",cat:["iOS"],ver:"HyperOS 3, 4 • MTZ",price:20000,file:"CHUA-CO-LINK",tag:"MỚI"},
+{id:5,name:"iOS Control Center",cat:["iOS"],ver:"HyperOS 4 • MTZ",price:20000,file:"CHUA-CO-LINK",tag:""},
+{id:6,name:"iOS 18 Dark Mode",cat:["iOS"],ver:"HyperOS 4 • MTZ",price:10000,file:"CHUA-CO-LINK",tag:""},
+{id:7,name:"iOS Status Bar",cat:["iOS"],ver:"HyperOS 3, 4 • MTZ",price:0,file:"CHUA-CO-LINK",tag:"FREE"},
+{id:8,name:"HyperOS Dark Premium",cat:["HyperOS"],ver:"HyperOS 4 • 3 • MTZ",price:0,file:"CHUA-CO-LINK",tag:"FREE"},
+{id:9,name:"HyperOS Minimal",cat:["HyperOS"],ver:"HyperOS 4 • MTZ",price:10000,file:"CHUA-CO-LINK",tag:""},
+{id:11,name:"Tiện ích: Theme Manager - Cài .mtz không cần root",cat:["Tiện ích"],ver:"HyperOS 3, 4 • APK",price:0,file:"CHUA-CO-LINK",tag:"TIỆN ÍCH"},
+{id:12,name:"Tiện ích: Font iOS Full - Việt hóa",cat:["Tiện ích","Font"],ver:"HyperOS 3, 4 • MTZ",price:0,file:"CHUA-CO-LINK",tag:"TIỆN ÍCH"},
+{id:13,name:"Tiện ích: Icon Pack iOS 18",cat:["Tiện ích","Icon"],ver:"HyperOS 4 • MTZ",price:0,file:"CHUA-CO-LINK",tag:"TIỆN ÍCH"},
+{id:14,name:"Tiện ích: Widget iOS - Đồng hồ + Thời tiết",cat:["Tiện ích"],ver:"HyperOS 4 • MTZ",price:10000,file:"CHUA-CO-LINK",tag:"MỚI"},
+{id:15,name:"Tiện ích: Dynamic Island - Thông báo kiểu iOS",cat:["Tiện ích"],ver:"HyperOS 3, 4 • APK",price:20000,file:"CHUA-CO-LINK",tag:"HOT"},
+{id:16,name:"Tiện ích: Control Center iOS 18",cat:["Tiện ích"],ver:"HyperOS 4 • MTZ",price:10000,file:"CHUA-CO-LINK",tag:""},
+{id:10,name:"Font iOS MiSans",cat:["Font"],ver:"HyperOS 3, 4",price:0,file:"CHUA-CO-LINK",tag:"FREE"},
+];
+let cats=["Tất cả","HyperOS","iOS","Lock Screen","Icon","Font","Tiện ích"];
+let curCat="Tất cả", curTheme=null, curAmt=20000, curOrder="";
+function renderCats(){document.getElementById('cats').innerHTML=cats.map(c=>`<button class="${c==curCat?'active':''}" onclick="setCat('${c}')">${c}</button>`).join('')}
+function setCat(c){curCat=c;renderCats();renderList()}
+function renderList(){
+ let f=themes.filter(t=>curCat=="Tất cả"||t.cat.includes(curCat));
+ document.getElementById('list').innerHTML=f.map(t=>`<div class="card"><div class="ic">${t.name[0]}</div><div><b>${t.name}</b>${t.tag?`<span class="tag">${t.tag}</span>`:''}<div class="meta">${t.ver} • ${t.cat.join(' • ')}</div><div class="price">${t.price==0?'FREE':t.price.toLocaleString('vi-VN')+'đ'}</div></div><button class="dl" onclick="openPay(${t.id})">⬇ Tải xuống</button></div>`).join('')||'<p style="padding:20px;text-align:center;opacity:.7">Chưa có theme nào trong danh mục này</p>';
+}
+function openPay(id){curTheme=themes.find(t=>t.id==id);curAmt=curTheme.price||20000;curOrder='HTA'+Math.floor(100000+Math.random()*899999);
+ document.getElementById('payName').innerText=curTheme.name;
+ document.getElementById('orderCode').innerText=curOrder;
+ document.getElementById('copyCode').innerText=curOrder;
+ document.getElementById('qrCode').innerText=curOrder;
+ document.getElementById('amtInput').value=curAmt; updateQR(); updateAmtUI();
+ document.getElementById('payStatus').innerHTML=''; document.getElementById('pay').style.display='block';
+}
+function closePay(){document.getElementById('pay').style.display='none'}
+function updateAmtUI(){document.getElementById('orderAmt').innerText='Số tiền: '+curAmt.toLocaleString('vi-VN')+'đ';document.getElementById('qrAmt').innerText=curAmt.toLocaleString('vi-VN')+'đ';document.querySelectorAll('.amt button').forEach(b=>b.classList.toggle('sel',parseInt(b.innerText)*1000==curAmt))}
+function updateQR(){let url=`https://img.vietqr.io/image/${BANK}-${STK}-compact2.png?amount=${curAmt}&addInfo=${curOrder}&accountName=${encodeURIComponent(NAME)}`;document.getElementById('qrImg').src=url}
+function setAmt(v,el){curAmt=v;document.getElementById('amtInput').value=v;updateQR();updateAmtUI()}
+function setAmtCustom(v){v=parseInt(v)||0;if(v>0){curAmt=v;updateQR();updateAmtUI()}}
+function copyText(t){navigator.clipboard.writeText(t);alert('Đã copy: '+t)}
+function getPending(){try{return JSON.parse(localStorage.getItem('hta_pending')||'[]')}catch(e){return[]}}
+function savePending(a){localStorage.setItem('hta_pending',JSON.stringify(a))}
+function checkPay(){
+ let donor=document.getElementById('donor').value.trim()||'Khách';
+ let pending=getPending();
+ if(!pending.find(p=>p.code==curOrder)){pending.push({code:curOrder,theme:curTheme.name,donor,amt:curAmt,time:new Date().toLocaleString('vi-VN'),status:'wait'});savePending(pending)}
+ // Kiểm tra thật qua SePay nếu có token, nếu không thì chờ admin duyệt - KHÔNG tự cho tải
+ let token=localStorage.getItem('hta_sepay_token');
+ if(!token){document.getElementById('payStatus').innerHTML='<div class="warn">⏳ <b>Đơn đang chờ admin duyệt</b><br>Chưa thấy tiền về - Bạn đã chuyển đúng mã HTA + đúng số tiền chưa? Đợi 1-2 phút rồi bấm kiểm tra lại.<br>Đơn chưa duyệt thì chưa có nút tải.<br>Đã ghi nhận đơn chờ duyệt.</div>';return}
+ fetch('https://my.sepay.vn/userapi/transactions/list?limit=20',{headers:{'Authorization':'Bearer '+token}}).then(r=>r.json()).then(d=>{
+   let txs=d.transactions||d.data||[];
+   let found=txs.find(t=>String(t.transaction_content||t.content||'').includes(curOrder)&&parseInt(t.amount_in||t.amount||0)==curAmt);
+   if(found){document.getElementById('payStatus').innerHTML='<div class="ok">✅ Đã nhận được ủng hộ<br>Cảm ơn '+donor+' đã ủng hộ '+curAmt.toLocaleString('vi-VN')+'đ • Mã '+curOrder+'</div><button class="btn green" onclick="alert(\'Link file theme sẽ gắn ở đây - admin gắn link Drive .mtz\')">Tải file ngay</button>'}
+   else{document.getElementById('payStatus').innerHTML='<div class="warn">⏳ Chưa thấy tiền về - kiểm tra lại mã + số tiền, đợi 1-2 phút rồi bấm lại.</div>'}
+ }).catch(()=>{document.getElementById('payStatus').innerHTML='<div class="warn">⏳ Đơn đang chờ admin duyệt - Chưa thấy tiền về. Đã ghi nhận đơn.</div>'});
+}
+function renderLinks(){let L=JSON.parse(localStorage.getItem('hta_links')||'{}');document.getElementById('links').innerHTML=themes.map(t=>`<div style="font-size:12px;margin-top:8px">${t.name}<input data-link="${t.id}" placeholder="Dán link Drive .mtz cho ${t.name}" value="${L[t.id]||''}"></div>`).join('')+`<button class="btn yellow" onclick="saveLinks()">Lưu tất cả link file</button>`}
+function saveLinks(){let L={};document.querySelectorAll('[data-link]').forEach(i=>{if(i.value.trim())L[i.dataset.link]=i.value.trim()});localStorage.setItem('hta_links',JSON.stringify(L));alert('Đã lưu link file!')}
+function downloadReal(){let u=curTheme.file;if(u && u.indexOf('http')==0){window.open(u,'_blank')}else{alert('Theme này admin chưa gắn link file thật. Vui lòng liên hệ admin.')}} 
+function openAdmin(){renderLinks();renderPending();document.getElementById('admin').style.display='block';document.getElementById('token').value=localStorage.getItem('hta_sepay_token')||''}
+function closeAdmin(){document.getElementById('admin').style.display='none'}
+function saveToken(){localStorage.setItem('hta_sepay_token',document.getElementById('token').value.trim());alert('Đã lưu Token')}
+function clearToken(){localStorage.removeItem('hta_sepay_token');document.getElementById('token').value='';alert('Đã xóa Token')}
+function renderPending(){let p=getPending();document.getElementById('pending').innerHTML=p.length?p.map((o,i)=>`<div class="order"><b>${o.code}</b> • ${o.theme}<br>Người ủng hộ: ${o.donor} • ${o.amt.toLocaleString('vi-VN')}đ • ${o.time}<br>Trạng thái: ${o.status=='ok'?'✅ Đã duyệt':'⏳ Chờ duyệt'}<br>${o.status!='ok'?`<button class="btn green" onclick="approve(${i})">Duyệt tay - Cho tải</button>`:''}<button class="btn gray" onclick="reject(${i})">Từ chối</button></div>`).join(''):'<div class="order">Chưa có đơn nào chờ duyệt</div>'}
+function approve(i){let p=getPending();p[i].status='ok';savePending(p);renderPending();alert('Đã duyệt '+p[i].code+' - bảo khách bấm Kiểm tra trạng thái đơn để tải')}
+function reject(i){let p=getPending();p.splice(i,1);savePending(p);renderPending()}
+renderCats();renderList();
+</script></body></html>
